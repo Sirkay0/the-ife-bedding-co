@@ -6,7 +6,6 @@ import {
   Star,
   ShieldCheck,
   Truck,
-  RotateCcw,
   Sparkles,
   ChevronRight,
   Check,
@@ -14,273 +13,229 @@ import {
   Plus,
   ShoppingBag,
   Heart,
-  Share2,
-  ChevronDown,
-  Info,
   Clock,
   MapPin,
   MessageCircle,
   Award,
   Layers,
   ThermometerSnowflake,
+  ArrowRight,
 } from 'lucide-react'
 import Navbar from '@/components/homepage/navbar'
 import { CoverImage } from '@/components/myImage'
-import { CATALOG_PRODUCTS } from '@/data/catalog'
+import {
+  ALL_PRODUCTS,
+  getProductBySlug,
+  startingPrice,
+  productHref,
+  getVariantPrimaryImage,
+  getVariantGalleryImages,
+} from '@/data/products'
+import type { Product, ProductVariant } from '@/types/product'
+import { useCart } from '@/context/CartContext'
 
-// ─── Interfaces ───────────────────────────────────────────────────────────────
+// ─── Constants & Defaults ─────────────────────────────────────────────────────
 
-interface SizeOption {
-  id: string
-  label: string
-  dimensions: string
-  priceOffset: number
-  badge?: string
-}
+const WHATSAPP_NUMBER = '2349037618972'
 
-interface ThicknessOption {
-  id: string
-  inches: number
-  label: string
-  priceOffset: number
-  recommended?: boolean
-}
-
-interface ProductVariant {
-  sizeId: string
-  thicknessId: string
-  sku: string
-  stock: number
-}
-
-interface ProductDetailData {
-  id: string
-  slug: string
-  name: string
-  brand: 'Vono' | 'Green Earth' | 'Prestige'
-  brandLine: string
-  modelSeries: string
-  specCategory: 'Full Orthopedic' | 'Semi-Orthopedic' | 'Spring' | 'Pillow' | 'Bedding'
-  firmnessScore: number // 1 - 10
-  firmnessLabel: string
-  rating: number
-  reviewCount: number
-  basePrice: number
-  baseComparePrice: number
-  images: {
-    src: string
-    alt: string
-    caption: string
-  }[]
-  tagline: string
-  description: string[]
-  keyHighlights: {
-    title: string
-    description: string
-    icon: string
-  }[]
-  sizes: SizeOption[]
-  thicknesses: ThicknessOption[]
-  variants: ProductVariant[]
-  specifications: { [key: string]: string }
-  warrantyInfo: string
-  deliveryInfo: string
-}
-
-// ─── Flagship Mock Data: Vono Majestic ───────────────────────────────────────
-
-const FLAGSHIP_PRODUCT: ProductDetailData = {
-  id: 'vono-majestic-orthopedic',
-  slug: 'vono-majestic',
-  name: 'Vono Majestic Orthopedic Mattress',
-  brand: 'Vono',
-  brandLine: 'Vono Orthopedic Signature Line',
-  modelSeries: 'Majestic Series — Flagship Medical Edition',
-  specCategory: 'Full Orthopedic',
-  firmnessScore: 9,
-  firmnessLabel: 'Full Orthopedic (Firm & Spinal Aligned)',
-  rating: 4.9,
-  reviewCount: 384,
-  basePrice: 285_000,
-  baseComparePrice: 335_000,
-  tagline: 'Engineered for complete postural stabilization, therapeutic back relief, and enduring Nigerian bedroom luxury.',
-  images: [
-    {
-      src: '/product-ortho-mattress.jpg',
-      alt: 'Vono Majestic Full Orthopedic mattress with rich quilted jacquard cover',
-      caption: 'Luxury Quilted Jacquard Finish',
-    },
-    {
-      src: '/category-mattress.jpg',
-      alt: 'Vono Majestic in an elegant modern master suite',
-      caption: 'Bedroom Master Layout',
-    },
-    {
-      src: '/hero-bedroom.jpg',
-      alt: 'Serene warm bedroom setup showing mattress profile and deep edge support',
-      caption: 'Deep Edge Stabilization',
-    },
-    {
-      src: '/brand-narrative.jpg',
-      alt: 'Close-up texture of climate-adapted breathable cooling woven fabrics',
-      caption: 'Breathable Climate Weave',
-    },
-  ],
-  description: [
-    'The Vono Majestic Full Orthopedic Mattress is the definitive standard in clinical spinal alignment and postural support across Nigeria. Built specifically for individuals managing lumbar discomfort or seeking proactive orthopedic posture correction.',
-    'Engineered with ultra-dense bonded orthopedic core foam and wrapped in anti-dust-mite, thermo-neutral damask quilting. It delivers high resilience without bottoming out, resisting sag under multi-year continuous use even in tropical climates.',
-  ],
-  keyHighlights: [
-    {
-      title: 'Postural Spine Zero-Sag Core',
-      description: 'Medical-grade high density rebonded foam specifically designed to maintain lumbar arch curvature all night.',
-      icon: 'shield',
-    },
-    {
-      title: 'Thermo-Regulated Damask',
-      description: 'Open-pore surface fabric designed to disperse accumulated body heat, ideal for Lagos and Abuja warm seasons.',
-      icon: 'flake',
-    },
-    {
-      title: 'Anti-Microbial & Hypoallergenic',
-      description: 'Treated to resist dust mites, mildew, and tropical humidity degradation for lasting hygiene.',
-      icon: 'sparkle',
-    },
-    {
-      title: 'Reinforced Dual-Edge Guard',
-      description: 'Prevents roll-off and border breakdown when sitting on mattress edges.',
-      icon: 'layers',
-    },
-  ],
-  sizes: [
-    { id: 'double', label: 'Double', dimensions: '4.5ft x 6ft (54" x 75")', priceOffset: -45_000 },
-    { id: 'queen', label: 'Queen', dimensions: '6ft x 4.5ft (72" x 54")', priceOffset: -20_000 },
-    { id: 'king', label: 'King', dimensions: '6ft x 6ft (72" x 75")', priceOffset: 0, badge: 'Most Popular' },
-    { id: 'super-king', label: 'Super King', dimensions: '6.5ft x 6ft (78" x 75")', priceOffset: 48_000 },
-  ],
-  thicknesses: [
-    { id: 't-8', inches: 8, label: '8-Inch Depth', priceOffset: -30_000 },
-    { id: 't-10', inches: 10, label: '10-Inch Classic', priceOffset: 0, recommended: true },
-    { id: 't-12', inches: 12, label: '12-Inch Plush Quilt', priceOffset: 38_000 },
-    { id: 't-14', inches: 14, label: '14-Inch Deep Luxury', priceOffset: 72_000 },
-  ],
-  variants: [
-    { sizeId: 'king', thicknessId: 't-10', sku: 'VN-MAJ-K10-ORTHO', stock: 14 },
-    { sizeId: 'king', thicknessId: 't-8', sku: 'VN-MAJ-K8-ORTHO', stock: 8 },
-    { sizeId: 'king', thicknessId: 't-12', sku: 'VN-MAJ-K12-ORTHO', stock: 5 },
-    { sizeId: 'king', thicknessId: 't-14', sku: 'VN-MAJ-K14-ORTHO', stock: 3 },
-    { sizeId: 'queen', thicknessId: 't-10', sku: 'VN-MAJ-Q10-ORTHO', stock: 12 },
-    { sizeId: 'queen', thicknessId: 't-8', sku: 'VN-MAJ-Q8-ORTHO', stock: 6 },
-    { sizeId: 'queen', thicknessId: 't-12', sku: 'VN-MAJ-Q12-ORTHO', stock: 4 },
-    { sizeId: 'queen', thicknessId: 't-14', sku: 'VN-MAJ-Q14-ORTHO', stock: 2 },
-    { sizeId: 'double', thicknessId: 't-8', sku: 'VN-MAJ-D8-ORTHO', stock: 10 },
-    { sizeId: 'double', thicknessId: 't-10', sku: 'VN-MAJ-D10-ORTHO', stock: 9 },
-    { sizeId: 'double', thicknessId: 't-12', sku: 'VN-MAJ-D12-ORTHO', stock: 3 },
-    { sizeId: 'double', thicknessId: 't-14', sku: 'VN-MAJ-D14-ORTHO', stock: 1 },
-    { sizeId: 'super-king', thicknessId: 't-10', sku: 'VN-MAJ-SK10-ORTHO', stock: 6 },
-    { sizeId: 'super-king', thicknessId: 't-12', sku: 'VN-MAJ-SK12-ORTHO', stock: 4 },
-    { sizeId: 'super-king', thicknessId: 't-14', sku: 'VN-MAJ-SK14-ORTHO', stock: 2 },
-    { sizeId: 'super-king', thicknessId: 't-8', sku: 'VN-MAJ-SK8-ORTHO', stock: 2 },
-  ],
-  specifications: {
-    'Brand & Line': 'Vono Mattress — Majestic Orthopedic',
-    'Firmness Category': 'Full Orthopedic (Rating 9 / 10)',
-    'Core Structure': 'Ultra-Density Medical Grade Rebonded Core',
-    'Outer Fabric': 'Cool-Touch Jacquard Damask with High-Loft Quilted Top',
-    'Country of Origin': 'Assembled in Nigeria under ISO-certified Vono standard',
-    'Allergen Treatment': 'Hypoallergenic, dust-mite and anti-fungal sanitized',
-    'Flippable': 'Dual-sided symmetric construction for extended longevity',
-    'Recommended For': 'Chronic back stiffness, lumbar disc issues, firm sleep lovers',
+const DEFAULT_HIGHLIGHTS = [
+  {
+    title: 'Certified Nigerian Quality',
+    description: 'Sourced directly from authorized brand factories with verified authentic tags.',
+    icon: 'shield',
   },
-  warrantyInfo: '10-Year Manufacturer Replacement Warranty covering internal foam breakdown, excessive depression (>1.5 inches), or manufacturing defects.',
-  deliveryInfo: 'Free dispatch within Lagos and Abuja on selected dates. Nationwide secure freight delivery takes 2 to 4 working days. Cash or Transfer on Delivery available within selected mainland & island hubs.',
-}
-
-// ─── Currency Formatter ───────────────────────────────────────────────────────
+  {
+    title: 'Climate-Adapted Breathability',
+    description: 'Engineered for airflow and thermal balance across humid and dry seasons.',
+    icon: 'flake',
+  },
+  {
+    title: 'Hypoallergenic Finish',
+    description: 'Sanitized materials resistant to dust mites, mildew, and allergens.',
+    icon: 'sparkle',
+  },
+  {
+    title: 'Built to Endure',
+    description: 'High-resilience construction designed for lasting structural support.',
+    icon: 'layers',
+  },
+]
 
 function formatNaira(amount: number) {
   return '₦' + amount.toLocaleString('en-NG')
 }
 
+function getCategoryLabel(category: Product['category']) {
+  if (category === 'mattresses') return 'Mattresses'
+  if (category === 'pillows') return 'Pillows'
+  return 'Bedding & Accessories'
+}
+
 // ─── PDP Component ────────────────────────────────────────────────────────────
 
 export default function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  // Unwrapping params safely with React 19 / Next.js app router convention
   const resolvedParams = use(params)
-  const itemSlug = resolvedParams?.slug || 'majestic'
-  const catalogItem = CATALOG_PRODUCTS[itemSlug]
+  const itemSlug = resolvedParams?.slug || 'snoozy-villa'
 
-  const product = useMemo<ProductDetailData>(() => {
-    if (!catalogItem) return FLAGSHIP_PRODUCT
+  const product = useMemo(() => {
+    return (
+      getProductBySlug(itemSlug) ||
+      ALL_PRODUCTS.find((p) => p.id === itemSlug)
+    )
+  }, [itemSlug])
 
-    return {
-      ...FLAGSHIP_PRODUCT,
-      id: catalogItem.id,
-      slug: catalogItem.slug,
-      name: catalogItem.name,
-      brand: catalogItem.brand,
-      brandLine: catalogItem.brandLine,
-      basePrice: catalogItem.basePrice,
-      baseComparePrice: catalogItem.baseComparePrice || Math.round(catalogItem.basePrice * 1.15),
-      specCategory: (catalogItem.spec as any) || 'Full Orthopedic',
-      firmnessScore: catalogItem.firmnessScore ?? 8,
-      firmnessLabel: catalogItem.firmnessLabel ?? 'Engineered Orthopedic Comfort',
-      tagline: `${catalogItem.descriptor}. Handcrafted for deep rejuvenating sleep across Nigerian homes.`,
-      images: [
-        {
-          src: catalogItem.image,
-          alt: catalogItem.name,
-          caption: `${catalogItem.name} — Studio View`,
-        },
-        ...FLAGSHIP_PRODUCT.images.slice(1),
-      ],
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <Navbar />
+        <main className="max-w-[720px] mx-auto px-5 py-24 text-center space-y-5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+            The Ife Bedding Co.
+          </p>
+          <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-foreground">
+            Product not found
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            We couldn&apos;t find the product you were looking for. Explore our full collection to discover available mattresses, pillows, and bedding.
+          </p>
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+          >
+            Browse All Products <ArrowRight className="w-4 h-4" />
+          </Link>
+        </main>
+      </div>
+    )
+  }
+
+  return <ProductDetailContent product={product} />
+}
+
+function ProductDetailContent({ product }: { product: Product }) {
+  const { addItem, openDrawer } = useCart()
+
+  // Group variants by sizeLabel while preserving declared catalog order
+  const sizeGroups = useMemo(() => {
+    const map = new Map<string, { sizeLabel: string; dimensions: string; variants: ProductVariant[] }>()
+    for (const v of product.variants) {
+      const existing = map.get(v.sizeLabel)
+      if (existing) {
+        existing.variants.push(v)
+      } else {
+        map.set(v.sizeLabel, {
+          sizeLabel: v.sizeLabel,
+          dimensions: v.dimensions,
+          variants: [v],
+        })
+      }
     }
-  }, [catalogItem])
+    return Array.from(map.values())
+  }, [product.variants])
 
-  // Active User State
+  // Prefer 6×6 ft as default initial size if present, otherwise first size in list
+  const defaultSizeLabel = useMemo(() => {
+    const king = sizeGroups.find((g) => g.sizeLabel.startsWith('6×6'))
+    return king ? king.sizeLabel : sizeGroups[0]?.sizeLabel ?? ''
+  }, [sizeGroups])
+
   const [activeImageIndex, setActiveImageIndex] = useState(0)
-  const [selectedSizeId, setSelectedSizeId] = useState<string>('king')
-  const [selectedThicknessId, setSelectedThicknessId] = useState<string>('t-10')
+  const [selectedSizeLabel, setSelectedSizeLabel] = useState<string>(defaultSizeLabel)
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(() => {
+    const group = sizeGroups.find((g) => g.sizeLabel === defaultSizeLabel) || sizeGroups[0]
+    return group?.variants[0]?.id ?? product.variants[0]?.id ?? ''
+  })
   const [quantity, setQuantity] = useState(1)
   const [isWishlisted, setIsWishlisted] = useState(false)
   const [activeTab, setActiveTab] = useState<'specs' | 'delivery' | 'warranty'>('specs')
   const [addedNotice, setAddedNotice] = useState(false)
 
-  // Variant calculations
-  const selectedSize = useMemo(() => {
-    return product.sizes.find((s) => s.id === selectedSizeId) || product.sizes[0]
-  }, [product.sizes, selectedSizeId])
+  // Reset selections when navigating between products
+  useEffect(() => {
+    setActiveImageIndex(0)
+    setSelectedSizeLabel(defaultSizeLabel)
+    const group = sizeGroups.find((g) => g.sizeLabel === defaultSizeLabel) || sizeGroups[0]
+    setSelectedVariantId(group?.variants[0]?.id ?? product.variants[0]?.id ?? '')
+    setQuantity(1)
+    setAddedNotice(false)
+  }, [product.id, defaultSizeLabel, sizeGroups, product.variants])
 
-  const selectedThickness = useMemo(() => {
-    return product.thicknesses.find((t) => t.id === selectedThicknessId) || product.thicknesses[0]
-  }, [product.thicknesses, selectedThicknessId])
-
-  const currentPrice = useMemo(() => {
-    return product.basePrice + selectedSize.priceOffset + selectedThickness.priceOffset
-  }, [product.basePrice, selectedSize.priceOffset, selectedThickness.priceOffset])
-
-  const currentComparePrice = useMemo(() => {
-    return product.baseComparePrice + selectedSize.priceOffset + selectedThickness.priceOffset
-  }, [product.baseComparePrice, selectedSize.priceOffset, selectedThickness.priceOffset])
-
-  const currentSavings = currentComparePrice - currentPrice
-  const savingsPercent = Math.round((currentSavings / currentComparePrice) * 100)
+  const activeSizeGroup = useMemo(() => {
+    return sizeGroups.find((g) => g.sizeLabel === selectedSizeLabel) || sizeGroups[0]
+  }, [sizeGroups, selectedSizeLabel])
 
   const activeVariant = useMemo(() => {
     return (
-      product.variants.find(
-        (v) => v.sizeId === selectedSizeId && v.thicknessId === selectedThicknessId
-      ) || product.variants[0]
+      activeSizeGroup?.variants.find((v) => v.id === selectedVariantId) ||
+      activeSizeGroup?.variants[0] ||
+      product.variants[0]
     )
-  }, [product.variants, selectedSizeId, selectedThicknessId])
+  }, [activeSizeGroup, selectedVariantId, product.variants])
+
+  const handleSelectSize = (sizeLabel: string) => {
+    setSelectedSizeLabel(sizeLabel)
+    const nextGroup = sizeGroups.find((g) => g.sizeLabel === sizeLabel)
+    if (!nextGroup) return
+    // Try keeping the same thickness label if available for the new size
+    const matchingThickness = nextGroup.variants.find(
+      (v) => v.thickness === activeVariant?.thickness
+    )
+    setSelectedVariantId((matchingThickness || nextGroup.variants[0]).id)
+  }
+
+  // Reset main gallery image to index 0 whenever selected variant changes
+  useEffect(() => {
+    setActiveImageIndex(0)
+  }, [activeVariant?.id])
+
+  const defaultParentImage = product.images[0] || '/product-ortho-mattress.jpg'
+  const images = useMemo(
+    () => getVariantGalleryImages(product, activeVariant),
+    [product, activeVariant]
+  )
+  const highlights = product.keyHighlights ?? DEFAULT_HIGHLIGHTS
+  const firmnessScore = product.firmnessScore ?? (product.category === 'mattresses' ? 8 : undefined)
+  const firmnessLabel = product.firmnessLabel ?? product.subType
+  const rating = product.rating ?? 4.8
+  const reviewCount = product.reviewCount ?? 120
+
+  const specifications: Record<string, string> = useMemo(() => {
+    return {
+      'Brand': product.brand,
+      'Category': getCategoryLabel(product.category),
+      'Type / Spec': product.subType,
+      'Selected Dimensions': activeVariant?.dimensions ?? 'Standard',
+      'Thickness / Option': activeVariant?.thickness ?? 'Standard',
+      ...(product.specifications ?? {}),
+    }
+  }, [product, activeVariant])
+
+  const relatedProducts = useMemo(() => {
+    return ALL_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4)
+  }, [product.id])
 
   const handleAddToCart = () => {
+    if (!activeVariant) return
+    addItem({
+      productId: product.id,
+      variantId: activeVariant.id,
+      productName: product.name,
+      brand: product.brand,
+      sizeLabel: activeVariant.sizeLabel,
+      dimensions: activeVariant.dimensions,
+      thickness: activeVariant.thickness,
+      price: activeVariant.price,
+      quantity,
+      image: getVariantPrimaryImage(product, activeVariant),
+      fallbackImage: defaultParentImage,
+      slug: product.slug,
+    })
     setAddedNotice(true)
-    setTimeout(() => setAddedNotice(false), 3000)
+    setTimeout(() => setAddedNotice(false), 4000)
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-foreground">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-foreground pb-24 lg:pb-0">
       <Navbar />
 
       <main className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
@@ -290,40 +245,45 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
           <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-40" />
           <Link href="/shop" className="hover:text-primary transition-colors shrink-0">Shop</Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-40" />
-          <Link href="/shop?category=mattresses" className="hover:text-primary transition-colors shrink-0">Mattresses</Link>
+          <Link href={`/shop?category=${product.category}`} className="hover:text-primary transition-colors shrink-0">
+            {getCategoryLabel(product.category)}
+          </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-40" />
-          <span className="hover:text-primary transition-colors shrink-0">{product.brand}</span>
+          <span className="shrink-0">{product.brand}</span>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-40" />
           <span className="text-foreground font-medium truncate max-w-[200px] sm:max-w-none">{product.name}</span>
         </nav>
 
         {/* ── Main Product Grid ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-start">
-          
+
           {/* ══════════════════════════════════════════════════════════════════
               LEFT COLUMN: Rich Media Showcase (7 Columns)
              ══════════════════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-6 lg:sticky top-24">
+          <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-6 lg:sticky lg:top-24">
             {/* Primary Hero Image Viewport */}
             <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-muted border border-border shadow-sm group">
               <CoverImage
-                src={product.images[activeImageIndex].src}
-                alt={product.images[activeImageIndex].alt}
+                src={images[activeImageIndex] || defaultParentImage}
+                fallbackSrc={defaultParentImage}
+                alt={`${product.name} — ${activeVariant?.sizeLabel ?? ''} ${activeVariant?.thickness ?? ''} view ${activeImageIndex + 1}`}
                 sizes="(max-width: 1024px) 100vw, 60vw"
-                className="transition-transform duration-700 ease-out group-hover:scale-105"
+                className="transition-all duration-500 ease-out group-hover:scale-105"
               />
 
               {/* Floating Badges */}
               <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
                 <span className="px-3 py-1.5 rounded-full bg-deep-espresso/90 backdrop-blur-md text-cloud-dancer text-[11px] font-bold tracking-wider uppercase shadow-md">
-                  {product.specCategory}
+                  {product.subType}
                 </span>
-                <span className="px-3 py-1 rounded-full bg-primary/90 backdrop-blur-md text-primary-foreground text-[10px] font-bold tracking-wider uppercase shadow-sm">
-                  10-Year Warranty
-                </span>
+                {product.category === 'mattresses' && (
+                  <span className="px-3 py-1 rounded-full bg-primary/90 backdrop-blur-md text-primary-foreground text-[10px] font-bold tracking-wider uppercase shadow-sm">
+                    10-Year Warranty
+                  </span>
+                )}
               </div>
 
-              {/* Action Buttons: Wishlist & Share */}
+              {/* Wishlist */}
               <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
                 <button
                   onClick={() => setIsWishlisted(!isWishlisted)}
@@ -334,89 +294,93 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 </button>
               </div>
 
-              {/* Image Caption Pill Overlay */}
+              {/* Image Counter & Variant Indicator */}
               <div className="absolute bottom-4 left-4 right-4 z-10 flex justify-between items-center pointer-events-none">
                 <span className="px-3 py-1 rounded-full bg-cloud-dancer/85 backdrop-blur-md text-deep-espresso text-xs font-medium border border-border/40">
-                  {product.images[activeImageIndex].caption}
+                  {product.brand}
+                  {activeVariant ? ` · ${activeVariant.sizeLabel} (${activeVariant.thickness})` : ' Collection'}
                 </span>
                 <span className="text-[11px] text-cloud-dancer bg-deep-espresso/70 px-2.5 py-1 rounded-full backdrop-blur-md font-mono">
-                  {activeImageIndex + 1} / {product.images.length}
+                  {activeImageIndex + 1} / {images.length}
                 </span>
               </div>
             </div>
 
             {/* Thumbnail Strip */}
-            <div className="grid grid-cols-4 gap-2.5 sm:gap-4">
-              {product.images.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveImageIndex(idx)}
-                  className={`relative aspect-[4/3] rounded-xl overflow-hidden bg-muted border-2 transition-all ${
-                    activeImageIndex === idx
-                      ? 'border-primary ring-2 ring-primary/20 scale-[0.98]'
-                      : 'border-transparent hover:border-border opacity-70 hover:opacity-100'
-                  }`}
-                  aria-label={`View image: ${img.caption}`}
-                >
-                  <CoverImage
-                    src={img.src}
-                    alt={img.alt}
-                    sizes="120px"
-                    className="object-cover"
-                  />
-                </button>
-              ))}
-            </div>
-
-            {/* ── Firmness & Ergonomic Feel Gauge ── */}
-            <div className="mt-4 p-5 sm:p-6 rounded-2xl bg-muted/60 border border-border flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Award className="w-4 h-4 text-primary" />
-                    Sleep Ergonomics & Firmness Scale
-                  </h2>
-                  <p className="text-sm font-semibold text-foreground mt-0.5">
-                    {product.firmnessLabel}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <span className="text-2xl font-bold font-heading text-primary">
-                    {product.firmnessScore}
-                  </span>
-                  <span className="text-xs text-muted-foreground font-medium"> / 10</span>
-                </div>
+            {images.length > 1 && (
+              <div className={`grid gap-2.5 sm:gap-4 ${images.length >= 5 ? 'grid-cols-4 sm:grid-cols-5' : 'grid-cols-4'}`}>
+                {images.map((src, idx) => (
+                  <button
+                    key={`${src}-${idx}`}
+                    onClick={() => setActiveImageIndex(idx)}
+                    className={`relative aspect-[4/3] rounded-xl overflow-hidden bg-muted border-2 transition-all ${
+                      activeImageIndex === idx
+                        ? 'border-primary ring-2 ring-primary/20 scale-[0.98]'
+                        : 'border-transparent hover:border-border opacity-70 hover:opacity-100'
+                    }`}
+                    aria-label={`View image ${idx + 1}`}
+                  >
+                    <CoverImage
+                      src={src}
+                      fallbackSrc={defaultParentImage}
+                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      sizes="120px"
+                      className="object-cover"
+                    />
+                  </button>
+                ))}
               </div>
+            )}
 
-              {/* Graphical Scale */}
-              <div className="space-y-1.5">
-                <div className="relative h-2.5 w-full bg-border rounded-full overflow-hidden flex">
-                  <div className="w-[30%] bg-[#D4A5A5]/40" title="Plush/Soft (1-3)" />
-                  <div className="w-[30%] bg-[#98A892]/50" title="Medium Balanced (4-6)" />
-                  <div className="w-[20%] bg-primary/60" title="Semi-Orthopedic (7-8)" />
-                  <div className="w-[20%] bg-primary" title="Full Orthopedic (9-10)" />
-                  {/* Marker Pin */}
-                  <div
-                    className="absolute top-0 bottom-0 w-3 bg-deep-espresso border-2 border-cloud-dancer rounded-full -ml-1.5 shadow-md"
-                    style={{ left: `${(product.firmnessScore / 10) * 100}%` }}
-                  />
+            {/* ── Firmness & Ergonomic Feel Gauge (when applicable) ── */}
+            {firmnessScore !== undefined && (
+              <div className="mt-2 p-5 sm:p-6 rounded-2xl bg-muted/60 border border-border flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                      <Award className="w-4 h-4 text-primary" />
+                      Sleep Ergonomics & Firmness Scale
+                    </h2>
+                    <p className="text-sm font-semibold text-foreground mt-0.5">
+                      {firmnessLabel}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-2xl font-bold font-heading text-primary">
+                      {firmnessScore}
+                    </span>
+                    <span className="text-xs text-muted-foreground font-medium"> / 10</span>
+                  </div>
                 </div>
-                <div className="flex justify-between text-[10px] text-muted-foreground font-medium tracking-tight">
-                  <span>Plush Soft</span>
-                  <span>Medium</span>
-                  <span>Semi-Ortho</span>
-                  <span className="font-bold text-foreground">Full Ortho</span>
+
+                <div className="space-y-1.5">
+                  <div className="relative h-2.5 w-full bg-border rounded-full overflow-hidden flex">
+                    <div className="w-[30%] bg-[#D4A5A5]/40" title="Plush/Soft (1-3)" />
+                    <div className="w-[30%] bg-[#98A892]/50" title="Medium Balanced (4-6)" />
+                    <div className="w-[20%] bg-primary/60" title="Semi-Orthopedic (7-8)" />
+                    <div className="w-[20%] bg-primary" title="Full Orthopedic (9-10)" />
+                    <div
+                      className="absolute top-0 bottom-0 w-3 bg-deep-espresso border-2 border-cloud-dancer rounded-full -ml-1.5 shadow-md"
+                      style={{ left: `${Math.min(97, Math.max(3, (firmnessScore / 10) * 100))}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[10px] text-muted-foreground font-medium tracking-tight">
+                    <span>Plush Soft</span>
+                    <span>Medium</span>
+                    <span>Semi-Ortho</span>
+                    <span className="font-bold text-foreground">Full Ortho</span>
+                  </div>
                 </div>
+
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {product.description}
+                </p>
               </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Doctor-recommended for full spinal stabilization and relief from persistent lower lumbar tension. Zero sagging under heavy body weight.
-              </p>
-            </div>
+            )}
 
             {/* ── Visual Construction Feature Pills ── */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-2">
-              {product.keyHighlights.map((hl) => (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {highlights.map((hl) => (
                 <div key={hl.title} className="p-4 rounded-xl bg-cloud-dancer border border-border/80 flex flex-col gap-1.5">
                   <div className="flex items-center gap-2 text-primary">
                     {hl.icon === 'shield' && <ShieldCheck className="w-4 h-4" />}
@@ -438,15 +402,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
               RIGHT COLUMN: Buy Box & Product Customizer (5 Columns)
              ══════════════════════════════════════════════════════════════════ */}
           <div className="lg:col-span-5 flex flex-col gap-6">
-            
-            {/* Brand Eyebrow & Badges */}
+
+            {/* Brand Eyebrow & Variant ID */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
-                {product.brandLine}
+                {product.brand} Line
               </span>
-              <span className="text-[11px] font-medium text-muted-foreground font-mono">
-                SKU: {activeVariant.sku}
-              </span>
+              {activeVariant && (
+                <span className="text-[11px] font-medium text-muted-foreground font-mono">
+                  REF: {activeVariant.id.toUpperCase()}
+                </span>
+              )}
             </div>
 
             {/* Product Title & Sub-line */}
@@ -455,41 +421,43 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 {product.name}
               </h1>
               <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                {product.tagline}
+                {product.tagline || product.description}
               </p>
             </div>
 
-            {/* Star Rating & Social Proof */}
+            {/* Star Rating & Stock */}
             <div className="flex items-center gap-3 pb-4 border-b border-border">
               <div className="flex items-center gap-1 text-primary">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-primary text-primary" />
+                  <Star
+                    key={i}
+                    className={`w-4 h-4 ${i < Math.round(rating) ? 'fill-primary text-primary' : 'fill-muted text-muted-foreground/30'}`}
+                  />
                 ))}
               </div>
-              <span className="text-xs font-semibold text-foreground">{product.rating}</span>
+              <span className="text-xs font-semibold text-foreground">{rating}</span>
               <span className="text-xs text-muted-foreground">
-                ({product.reviewCount} verified Nigerian sleepers)
+                ({reviewCount} verified Nigerian sleepers)
               </span>
               <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 <Check className="w-3 h-3" /> In Stock
               </span>
             </div>
 
-            {/* Price Presentation with Naira Savings */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-muted/40 border border-border flex flex-col gap-2">
-              <div className="flex items-baseline gap-3 flex-wrap">
+            {/* Price Presentation */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-muted/40 border border-border flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-3 flex-wrap">
                 <span className="text-3xl sm:text-4xl font-bold font-sans text-foreground tracking-tight">
-                  {formatNaira(currentPrice)}
+                  {formatNaira(activeVariant?.price ?? startingPrice(product))}
                 </span>
-                <span className="text-base sm:text-lg text-muted-foreground line-through font-medium">
-                  {formatNaira(currentComparePrice)}
-                </span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-primary text-primary-foreground tracking-wide">
-                  Save {savingsPercent}% ({formatNaira(currentSavings)})
-                </span>
+                {activeVariant && (
+                  <span className="text-xs font-semibold text-primary">
+                    {activeVariant.sizeLabel} · {activeVariant.thickness}
+                  </span>
+                )}
               </div>
               <p className="text-xs text-muted-foreground">
-                Price includes standard protective transport wrapping. Free Lagos delivery applies on checkout.
+                Genuine factory-sealed product. Free Lagos & Abuja dispatch on qualifying orders.
               </p>
             </div>
 
@@ -497,45 +465,37 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
             <div className="space-y-3">
               <div className="flex justify-between items-center text-xs">
                 <span className="font-bold uppercase tracking-wider text-muted-foreground">
-                  1. Select Size Dimensions:
+                  1. Select Size:
                 </span>
                 <span className="font-semibold text-foreground">
-                  {selectedSize.label} ({selectedSize.dimensions})
+                  {activeSizeGroup?.dimensions}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                {product.sizes.map((sz) => {
-                  const isSelected = sz.id === selectedSizeId
+              <div className={`grid gap-2.5 ${sizeGroups.length === 1 ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-3'}`}>
+                {sizeGroups.map((group) => {
+                  const isSelected = group.sizeLabel === activeSizeGroup?.sizeLabel
+                  const minSizePrice = Math.min(...group.variants.map((v) => v.price))
                   return (
                     <button
-                      key={sz.id}
-                      onClick={() => setSelectedSizeId(sz.id)}
+                      key={group.sizeLabel}
+                      onClick={() => handleSelectSize(group.sizeLabel)}
                       className={`relative p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
                         isSelected
                           ? 'border-primary bg-primary/5 ring-1 ring-primary'
                           : 'border-border bg-cloud-dancer hover:border-foreground/40'
                       }`}
                     >
-                      {sz.badge && (
-                        <span className="absolute -top-2 right-2 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-deep-espresso text-cloud-dancer">
-                          {sz.badge}
-                        </span>
-                      )}
                       <div>
                         <span className="block text-sm font-semibold text-foreground">
-                          {sz.label}
+                          {group.sizeLabel}
                         </span>
-                        <span className="block text-xs text-muted-foreground mt-0.5">
-                          {sz.dimensions}
+                        <span className="block text-[11px] text-muted-foreground mt-0.5">
+                          {group.dimensions}
                         </span>
                       </div>
-                      <span className="block text-[11px] font-medium text-primary mt-2">
-                        {sz.priceOffset === 0
-                          ? 'Standard base'
-                          : sz.priceOffset > 0
-                          ? `+${formatNaira(sz.priceOffset)}`
-                          : `-${formatNaira(Math.abs(sz.priceOffset))}`}
+                      <span className="block text-[11px] font-semibold text-primary mt-2">
+                        {group.variants.length > 1 ? `From ${formatNaira(minSizePrice)}` : formatNaira(minSizePrice)}
                       </span>
                     </button>
                   )
@@ -543,50 +503,43 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
               </div>
             </div>
 
-            {/* ── Depth / Thickness Selector ── */}
-            <div className="space-y-3">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-bold uppercase tracking-wider text-muted-foreground">
-                  2. Select Thickness / Height:
-                </span>
-                <span className="font-semibold text-foreground">
-                  {selectedThickness.label}
-                </span>
-              </div>
+            {/* ── Thickness / Option Selector ── */}
+            {activeSizeGroup && activeSizeGroup.variants.length > 1 && (
+              <div className="space-y-3">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-bold uppercase tracking-wider text-muted-foreground">
+                    2. Select Thickness / Option:
+                  </span>
+                  <span className="font-semibold text-foreground">
+                    {activeVariant?.thickness}
+                  </span>
+                </div>
 
-              <div className="grid grid-cols-4 gap-2">
-                {product.thicknesses.map((th) => {
-                  const isSelected = th.id === selectedThicknessId
-                  return (
-                    <button
-                      key={th.id}
-                      onClick={() => setSelectedThicknessId(th.id)}
-                      className={`relative py-3 px-2 rounded-xl border text-center transition-all ${
-                        isSelected
-                          ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                          : 'border-border bg-cloud-dancer hover:border-foreground/40'
-                      }`}
-                    >
-                      {th.recommended && (
-                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-[8px] font-bold uppercase tracking-tighter px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground whitespace-nowrap">
-                          Popular
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {activeSizeGroup.variants.map((variant) => {
+                    const isSelected = variant.id === activeVariant?.id
+                    return (
+                      <button
+                        key={variant.id}
+                        onClick={() => setSelectedVariantId(variant.id)}
+                        className={`relative py-3 px-2 rounded-xl border text-center transition-all ${
+                          isSelected
+                            ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                            : 'border-border bg-cloud-dancer hover:border-foreground/40'
+                        }`}
+                      >
+                        <span className="block text-xs sm:text-sm font-bold text-foreground">
+                          {variant.thickness}
                         </span>
-                      )}
-                      <span className="block text-sm font-bold text-foreground">
-                        {th.inches}"
-                      </span>
-                      <span className="block text-[10px] text-muted-foreground font-medium mt-0.5">
-                        {th.priceOffset === 0
-                          ? 'Base'
-                          : th.priceOffset > 0
-                          ? `+${th.priceOffset / 1000}k`
-                          : `-${Math.abs(th.priceOffset) / 1000}k`}
-                      </span>
-                    </button>
-                  )
-                })}
+                        <span className="block text-[10px] text-muted-foreground font-medium mt-0.5">
+                          {formatNaira(variant.price)}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* ── Quantity & Add to Cart Workflow ── */}
             <div className="space-y-3 pt-2">
@@ -619,27 +572,35 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                   className="flex-1 flex items-center justify-center gap-2.5 py-4 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 shadow-md hover:shadow-lg transition-all active:scale-[0.99]"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  Add to Cart — {formatNaira(currentPrice * quantity)}
+                  Add to Cart — {formatNaira((activeVariant?.price ?? 0) * quantity)}
                 </button>
               </div>
 
-              {/* Added Feedback Toast Banner */}
+              {/* Added Feedback Banner */}
               {addedNotice && (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between animate-[fadeIn_0.3s_ease]">
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-3 animate-[fadeIn_0.3s_ease]">
                   <span className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    Added {quantity}x {product.name} ({selectedSize.label}) to your cart!
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    Added {quantity}× {product.name} ({activeVariant?.sizeLabel})
                   </span>
-                  <Link href="/cart" className="underline hover:text-emerald-950 font-bold">
-                    View Cart
-                  </Link>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <button
+                      onClick={openDrawer}
+                      className="underline hover:text-emerald-950 font-bold"
+                    >
+                      Cart
+                    </button>
+                    <Link href="/checkout" className="underline hover:text-emerald-950 font-bold">
+                      Checkout
+                    </Link>
+                  </div>
                 </div>
               )}
 
               {/* Direct WhatsApp Specialist CTA */}
               <a
-                href={`https://wa.me/2349037618972?text=${encodeURIComponent(
-                  `Hello The Ife Bedding Co. I am inquiring about the ${product.name} (${selectedSize.label}, ${selectedThickness.label}) priced at ${formatNaira(currentPrice)}.`
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  `Hello The Ife Bedding Co.! I am inquiring about the ${product.name} (${activeVariant?.dimensions}, ${activeVariant?.thickness}) priced at ${formatNaira(activeVariant?.price ?? 0)}.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -655,12 +616,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
               <div className="flex flex-col items-center gap-1 p-2">
                 <Truck className="w-4 h-4 text-primary" />
                 <span className="text-[11px] font-bold text-foreground">Nationwide</span>
-                <span className="text-[10px] text-muted-foreground leading-tight">2-4 Day Delivery</span>
+                <span className="text-[10px] text-muted-foreground leading-tight">2–4 Day Delivery</span>
               </div>
               <div className="flex flex-col items-center gap-1 p-2 border-x border-border">
                 <ShieldCheck className="w-4 h-4 text-primary" />
-                <span className="text-[11px] font-bold text-foreground">10-Year Warranty</span>
-                <span className="text-[10px] text-muted-foreground leading-tight">Zero-Sag Guarantee</span>
+                <span className="text-[11px] font-bold text-foreground">Genuine Brand</span>
+                <span className="text-[10px] text-muted-foreground leading-tight">Factory Warranty</span>
               </div>
               <div className="flex flex-col items-center gap-1 p-2">
                 <MapPin className="w-4 h-4 text-primary" />
@@ -707,11 +668,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 </button>
               </div>
 
-              {/* Tab Contents */}
               <div className="text-xs text-muted-foreground leading-relaxed">
                 {activeTab === 'specs' && (
                   <dl className="divide-y divide-border/60">
-                    {Object.entries(product.specifications).map(([key, val]) => (
+                    {Object.entries(specifications).map(([key, val]) => (
                       <div key={key} className="py-2.5 flex justify-between gap-4">
                         <dt className="font-medium text-foreground w-1/3 shrink-0">{key}</dt>
                         <dd className="text-right w-2/3">{val}</dd>
@@ -722,7 +682,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
                 {activeTab === 'delivery' && (
                   <div className="space-y-3 py-1">
-                    <p>{product.deliveryInfo}</p>
+                    <p>
+                      {product.deliveryInfo ||
+                        'Free dispatch within Lagos and Abuja on qualifying orders. Nationwide delivery takes 2 to 4 working days.'}
+                    </p>
                     <div className="p-3 rounded-xl bg-cloud-dancer border border-border flex items-start gap-2.5">
                       <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                       <div>
@@ -735,11 +698,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
                 {activeTab === 'warranty' && (
                   <div className="space-y-3 py-1">
-                    <p>{product.warrantyInfo}</p>
+                    <p>{product.warrantyInfo || 'Covered by manufacturer defect warranty.'}</p>
                     <ul className="list-disc pl-4 space-y-1.5">
-                      <li>Rotate head-to-toe every 3 months for optimal uniform settling.</li>
-                      <li>Pair with our waterproof Mackintosh protector to maintain stain-free warranty eligibility.</li>
-                      <li>Use on a solid platform or slatted bed base with slat gaps under 3 inches.</li>
+                      <li>Rotate head-to-toe every 3 months for uniform settling.</li>
+                      <li>Pair with our waterproof Mackintosh protector to preserve cover hygiene.</li>
+                      <li>Use on a solid platform or properly spaced slatted bed base.</li>
                     </ul>
                   </div>
                 )}
@@ -757,7 +720,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 Curated Recommendations
               </p>
               <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground">
-                Complete Your Orthopedic Sleep Sanctuary
+                Complete Your Sleep Sanctuary
               </h2>
             </div>
             <Link
@@ -769,53 +732,22 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {[
-              {
-                name: 'Vono Executive Pillow',
-                descriptor: 'Standard · Premium Microfibre',
-                price: 28_000,
-                image: '/category-pillows.jpg',
-                href: '/pillows',
-                badge: 'Perfect Match',
-              },
-              {
-                name: 'Mackintosh Waterproof Protector',
-                descriptor: 'King 6×6 · Fitted Shield',
-                price: 22_500,
-                image: '/product-linen-sheets.jpg',
-                href: '/bedding',
-                badge: 'Essential',
-              },
-              {
-                name: 'Green Earth Snoozy Villa',
-                descriptor: 'Queen · Full Orthopedic',
-                price: 265_000,
-                image: '/category-mattress.jpg',
-                href: '/shop',
-              },
-              {
-                name: 'Prestige Apex Spring + Topper',
-                descriptor: 'King 6×6 · Plush Hybrid',
-                price: 215_000,
-                image: '/product-ortho-mattress.jpg',
-                href: '/shop',
-              },
-            ].map((item, index) => (
+            {relatedProducts.map((item) => (
               <Link
-                key={index}
-                href={item.href}
+                key={item.id}
+                href={productHref(item)}
                 className="group rounded-2xl bg-cloud-dancer border border-border p-3 flex flex-col hover:border-primary/50 transition-all shadow-sm"
               >
                 <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-muted mb-3">
                   <CoverImage
-                    src={item.image}
+                    src={item.images[0] || '/product-ortho-mattress.jpg'}
                     alt={item.name}
                     sizes="250px"
                     className="group-hover:scale-105 transition-transform duration-500"
                   />
                   {item.badge && (
                     <span className="absolute top-2 left-2 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-deep-espresso text-cloud-dancer">
-                      {item.badge}
+                      {item.badge.label}
                     </span>
                   )}
                 </div>
@@ -823,10 +755,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                   {item.name}
                 </h3>
                 <span className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                  {item.descriptor}
+                  {item.brand} · {item.subType}
                 </span>
                 <span className="text-xs font-bold text-foreground mt-2">
-                  {formatNaira(item.price)}
+                  {item.variants.length > 1 ? 'From ' : ''}{formatNaira(startingPrice(item))}
                 </span>
               </Link>
             ))}
@@ -835,17 +767,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
       </main>
 
       {/* ── Mobile Fixed Sticky Conversion Bar ── */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-cloud-dancer/95 backdrop-blur-md border-t border-border p-3 px-4 shadow-[0_-8px_24px_rgba(43,29,24,0.08)]">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-cloud-dancer/95 backdrop-blur-md border-t border-border p-3 px-4 shadow-[0_-8px_24px_rgba(43,29,24,0.08)]">
         <div className="max-w-[500px] mx-auto flex items-center justify-between gap-4">
           <div className="flex flex-col">
-            <span className="text-[11px] text-muted-foreground font-medium line-through">
-              {formatNaira(currentComparePrice)}
-            </span>
             <span className="text-lg font-bold font-sans text-foreground leading-none">
-              {formatNaira(currentPrice)}
+              {formatNaira(activeVariant?.price ?? 0)}
             </span>
-            <span className="text-[10px] text-primary font-semibold mt-0.5">
-              {selectedSize.label} · {selectedThickness.label}
+            <span className="text-[10px] text-primary font-semibold mt-1">
+              {activeVariant?.sizeLabel} · {activeVariant?.thickness}
             </span>
           </div>
 
@@ -861,4 +790,3 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
     </div>
   )
 }
-

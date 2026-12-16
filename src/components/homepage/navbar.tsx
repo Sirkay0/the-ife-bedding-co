@@ -13,6 +13,7 @@ import {
   Phone,
   ArrowRight,
 } from 'lucide-react'
+import { useCart } from '@/context/CartContext'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -376,6 +377,7 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
   const menuTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const { totalItems, openDrawer } = useCart()
 
   // Scroll detection
   useEffect(() => {
@@ -542,24 +544,26 @@ export default function Navbar() {
               </div>
 
               {/* Cart */}
-              <Link
-                href="/cart"
+              <button
+                onClick={openDrawer}
                 className="relative p-2.5 rounded-full text-warm-taupe hover:text-deep-espresso hover:bg-[#8C7A70]/10 transition-all"
-                aria-label="Shopping bag, 2 items"
+                aria-label={`Shopping bag, ${totalItems} items`}
               >
                 <ShoppingBag className="w-[18px] h-[18px]" />
-                <span
-                  className="
-                    absolute top-1 right-1 min-w-[16px] h-[16px] px-[3px]
-                    bg-baked-clay text-cloud-dancer text-[9px] font-bold
-                    rounded-full flex items-center justify-center
-                    ring-2 ring-cloud-dancer
-                  "
-                  aria-hidden="true"
-                >
-                  2
-                </span>
-              </Link>
+                {totalItems > 0 && (
+                  <span
+                    className="
+                      absolute top-1 right-1 min-w-[16px] h-[16px] px-[3px]
+                      bg-baked-clay text-cloud-dancer text-[9px] font-bold
+                      rounded-full flex items-center justify-center
+                      ring-2 ring-cloud-dancer
+                    "
+                    aria-hidden="true"
+                  >
+                    {totalItems}
+                  </span>
+                )}
+              </button>
 
               {/* Shop CTA — desktop only */}
               <Link

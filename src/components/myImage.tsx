@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from "@/lib/utils";
-import Image, { ImageProps } from "next/image";
+import Image from "next/image";
 import { useState } from "react";
 
 // ─── Branded SVG Placeholder (shown when an image is missing / 404) ───────────
@@ -16,7 +16,6 @@ function ImagePlaceholder({ className }: { className?: string }) {
       )}
       aria-hidden="true"
     >
-      {/* Minimal bed icon drawn with divs — matches Soft Earth palette */}
       <svg
         width="48"
         height="48"
@@ -46,6 +45,7 @@ function ImagePlaceholder({ className }: { className?: string }) {
 
 export const CoverImage = ({
   src,
+  fallbackSrc,
   mobileImage,
   alt,
   className,
@@ -55,6 +55,7 @@ export const CoverImage = ({
   handleOnLoad,
 }: {
   src: string;
+  fallbackSrc?: string;
   alt: string;
   className?: string;
   mobileImage?: string;
@@ -63,27 +64,44 @@ export const CoverImage = ({
   sizes?: string;
   handleOnLoad?: () => void;
 }) => {
-  const [primaryError, setPrimaryError]   = useState(false);
-  const [mobileError,  setMobileError]    = useState(false);
+  const [erroredSrc, setErroredSrc]                 = useState<string | null>(null);
+  const [fallbackErroredSrc, setFallbackErroredSrc] = useState<string | null>(null);
+  const [mobileErroredSrc, setMobileErroredSrc]     = useState<string | null>(null);
 
-  if (primaryError && !mobileImage) {
+  const primaryFailed = erroredSrc === src;
+  const resolvedSrc = primaryFailed && fallbackSrc && fallbackSrc !== src
+    ? fallbackSrc
+    : src;
+
+  const showPlaceholder =
+    primaryFailed && (!fallbackSrc || fallbackSrc === src || fallbackErroredSrc === fallbackSrc);
+
+  const mobileFailed = mobileImage ? mobileErroredSrc === mobileImage : false;
+
+  if (showPlaceholder && !mobileImage) {
     return <ImagePlaceholder />;
   }
 
   return (
     <>
       {/* Desktop / primary image */}
-      {!primaryError ? (
+      {!showPlaceholder ? (
         <Image
-          src={src}
+          src={resolvedSrc}
           blurDataURL={placeholder ? "/assets/pngs/placeholder.png" : undefined}
           alt={alt}
           fill
           style={{ objectFit: "cover", objectPosition: position }}
           priority
-          className={cn(`${className}`, mobileImage && "md:hidden")}
+          className={cn(className, mobileImage && "md:hidden")}
           sizes={sizes || "(max-width: 768px) 100vw, 33vw"}
-          onError={() => setPrimaryError(true)}
+          onError={() => {
+            if (erroredSrc !== src) {
+              setErroredSrc(src);
+            } else if (fallbackSrc) {
+              setFallbackErroredSrc(fallbackSrc);
+            }
+          }}
           onLoad={!mobileImage ? handleOnLoad : undefined}
         />
       ) : (
@@ -93,7 +111,7 @@ export const CoverImage = ({
       {/* Mobile image (only rendered when mobileImage prop is provided) */}
       {mobileImage && (
         <>
-          {!mobileError ? (
+          {!mobileFailed ? (
             <Image
               src={mobileImage}
               blurDataURL={placeholder ? "/assets/pngs/placeholder.png" : undefined}
@@ -101,9 +119,9 @@ export const CoverImage = ({
               fill
               style={{ objectFit: "cover", objectPosition: position }}
               priority
-              className={cn(`${className}`, "hidden md:inline-block")}
+              className={cn(className, "hidden md:inline-block")}
               sizes={sizes || "(max-width: 768px) 100vw, 33vw"}
-              onError={() => setMobileError(true)}
+              onError={() => setMobileErroredSrc(mobileImage)}
               onLoad={handleOnLoad}
             />
           ) : (
@@ -119,6 +137,7 @@ export const CoverImage = ({
 
 export const ContainImage = ({
   src,
+  fallbackSrc,
   alt,
   mobileImage,
   className,
@@ -127,6 +146,7 @@ export const ContainImage = ({
   sizes,
 }: {
   src: string;
+  fallbackSrc?: string;
   alt: string;
   mobileImage?: string;
   position?: string;
@@ -134,26 +154,43 @@ export const ContainImage = ({
   placeholder?: boolean;
   sizes?: string;
 }) => {
-  const [primaryError, setPrimaryError] = useState(false);
-  const [mobileError,  setMobileError]  = useState(false);
+  const [erroredSrc, setErroredSrc]                 = useState<string | null>(null);
+  const [fallbackErroredSrc, setFallbackErroredSrc] = useState<string | null>(null);
+  const [mobileErroredSrc, setMobileErroredSrc]     = useState<string | null>(null);
 
-  if (primaryError && !mobileImage) {
+  const primaryFailed = erroredSrc === src;
+  const resolvedSrc = primaryFailed && fallbackSrc && fallbackSrc !== src
+    ? fallbackSrc
+    : src;
+
+  const showPlaceholder =
+    primaryFailed && (!fallbackSrc || fallbackSrc === src || fallbackErroredSrc === fallbackSrc);
+
+  const mobileFailed = mobileImage ? mobileErroredSrc === mobileImage : false;
+
+  if (showPlaceholder && !mobileImage) {
     return <ImagePlaceholder />;
   }
 
   return (
     <>
-      {!primaryError ? (
+      {!showPlaceholder ? (
         <Image
-          src={src}
+          src={resolvedSrc}
           blurDataURL={placeholder ? "/assets/pngs/placeholder.png" : undefined}
           alt={alt}
           fill
           style={{ objectFit: "contain", objectPosition: position }}
           priority
-          className={cn(`${className}`, mobileImage && "md:hidden")}
+          className={cn(className, mobileImage && "md:hidden")}
           sizes={sizes || "(max-width: 768px) 100vw, 33vw"}
-          onError={() => setPrimaryError(true)}
+          onError={() => {
+            if (erroredSrc !== src) {
+              setErroredSrc(src);
+            } else if (fallbackSrc) {
+              setFallbackErroredSrc(fallbackSrc);
+            }
+          }}
         />
       ) : (
         <ImagePlaceholder className={mobileImage ? "md:hidden" : undefined} />
@@ -161,7 +198,7 @@ export const ContainImage = ({
 
       {mobileImage && (
         <>
-          {!mobileError ? (
+          {!mobileFailed ? (
             <Image
               src={mobileImage}
               blurDataURL={placeholder ? "/assets/pngs/placeholder.png" : undefined}
@@ -169,9 +206,9 @@ export const ContainImage = ({
               fill
               style={{ objectFit: "contain", objectPosition: position }}
               priority
-              className={cn(`${className}`, "hidden md:inline-block")}
+              className={cn(className, "hidden md:inline-block")}
               sizes={sizes || "(max-width: 768px) 100vw, 33vw"}
-              onError={() => setMobileError(true)}
+              onError={() => setMobileErroredSrc(mobileImage)}
             />
           ) : (
             <ImagePlaceholder className="hidden md:flex" />
@@ -181,4 +218,3 @@ export const ContainImage = ({
     </>
   );
 };
-

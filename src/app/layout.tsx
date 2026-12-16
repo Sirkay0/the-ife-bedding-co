@@ -4,6 +4,8 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { CartProvider } from "@/context/CartContext";
+import CartDrawer from "@/components/CartDrawer";
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
@@ -38,11 +40,13 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        {children}
-        <Footer />
-        <FloatingWhatsApp />
+        <CartProvider>
+          {children}
+          <CartDrawer />
+          <Footer />
+          <FloatingWhatsApp />
+        </CartProvider>
       </body>
     </html>
   );
 }
-

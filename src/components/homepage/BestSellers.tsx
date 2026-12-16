@@ -4,76 +4,8 @@ import { useRef } from 'react'
 import Link from 'next/link'
 import { Star, ShoppingBag, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { CoverImage } from '@/components/myImage'
-
-// ─── Types & Data ─────────────────────────────────────────────────────────────
-
-interface Product {
-  id: string
-  name: string
-  descriptor: string
-  image: string
-  imageAlt: string
-  price: number
-  comparePrice?: number
-  rating: number
-  reviewCount: number
-  badge?: { label: string; variant: 'new' | 'top' | 'sale' }
-  href: string
-}
-
-const PRODUCTS: Product[] = [
-  {
-    id: 'vono-majestic',
-    name: 'Vono Majestic',
-    descriptor: 'Full Orthopedic · King 6×6',
-    image: '/product-ortho-mattress.jpg',
-    imageAlt: 'Vono Majestic full orthopedic mattress with premium quilted fabric surface.',
-    price: 285_000,
-    comparePrice: 320_000,
-    rating: 5,
-    reviewCount: 312,
-    badge: { label: 'Top Rated', variant: 'top' },
-    href: '/mattresses/vono/majestic',
-  },
-  {
-    id: 'green-earth-snoozy-villa',
-    name: 'Green Earth Snoozy Villa',
-    descriptor: 'Full Orthopedic · Queen 6×4.5',
-    image: '/category-mattress.jpg',
-    imageAlt: 'Green Earth Snoozy Villa full orthopedic mattress in a bright, well-lit bedroom.',
-    price: 245_000,
-    comparePrice: 275_000,
-    rating: 5,
-    reviewCount: 487,
-    badge: { label: 'Best Seller', variant: 'top' },
-    href: '/mattresses/green-earth/snoozy-villa',
-  },
-  {
-    id: 'prestige-apex',
-    name: 'Prestige Apex',
-    descriptor: 'Spring Mattress with Topper · King 6×6',
-    image: '/product-ortho-mattress.jpg',
-    imageAlt: 'Prestige Apex spring mattress with integrated mattress topper, side profile view.',
-    price: 198_000,
-    comparePrice: 230_000,
-    rating: 5,
-    reviewCount: 198,
-    badge: { label: 'New', variant: 'new' },
-    href: '/mattresses/prestige/apex',
-  },
-  {
-    id: 'vono-executive-pillow',
-    name: 'Vono Executive Pillow',
-    descriptor: 'Standard · Premium Microfibre Fill',
-    image: '/product-silk-pillow.jpg',
-    imageAlt: 'Vono Executive pillow, plump and cloud-white, on a neatly made bed.',
-    price: 28_000,
-    rating: 5,
-    reviewCount: 261,
-    badge: { label: 'New', variant: 'new' },
-    href: '/pillows/vono/executive',
-  },
-]
+import { getFeaturedProducts, startingPrice } from '@/data/products'
+import type { Product } from '@/types/product'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -88,6 +20,7 @@ function formatNaira(amount: number) {
 }
 
 function StarRating({ rating, count }: { rating: number; count: number }) {
+  const stars = Math.round(rating)
   return (
     <div className="flex items-center gap-1.5">
       <div className="flex items-center gap-0.5">
@@ -95,7 +28,7 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
           <Star
             key={i}
             className={`w-3 h-3 ${
-              i < rating
+              i < stars
                 ? 'fill-primary text-primary'
                 : 'fill-muted text-muted-foreground/40'
             }`}
@@ -110,10 +43,20 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
   )
 }
 
+// ─── Build href from product ──────────────────────────────────────────────────
+
+function productHref(p: Product): string {
+  if (p.category === 'mattresses') return `/mattresses/${p.brand.toLowerCase().replace(/ /g, '-')}/${p.slug}`
+  if (p.category === 'pillows') return `/pillows/${p.brand.toLowerCase().replace(/ /g, '-')}/${p.slug}`
+  return `/bedding/${p.slug}`
+}
+
 // ─── Product Card ─────────────────────────────────────────────────────────────
 
 function ProductCard({ product }: { product: Product }) {
-  const { name, descriptor, image, imageAlt, price, comparePrice, rating, reviewCount, badge, href } = product
+  const minPrice = startingPrice(product)
+  const hasMultipleVariants = product.variants.length > 1
+  const href = productHref(product)
 
   return (
     <article className="group flex-none w-[72vw] sm:w-auto">
@@ -123,8 +66,8 @@ function ProductCard({ product }: { product: Product }) {
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted mb-4">
 
           <CoverImage
-            src={image}
-            alt={imageAlt}
+            src={product.images[0] || '/product-ortho-mattress.jpg'}
+            alt={`${product.name} — ${product.subType}`}
             sizes="(max-width: 640px) 72vw, (max-width: 1024px) 50vw, 25vw"
             className="
               transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]
@@ -133,20 +76,20 @@ function ProductCard({ product }: { product: Product }) {
           />
 
           {/* Badge */}
-          {badge && (
+          {product.badge && (
             <span className={`
               absolute top-3 left-3 z-10
               inline-flex items-center
               px-2.5 py-1 rounded-full
               text-[10px] font-bold uppercase tracking-[0.14em]
               border backdrop-blur-sm
-              ${BADGE_STYLES[badge.variant]}
+              ${BADGE_STYLES[product.badge.variant]}
             `}>
-              {badge.label}
+              {product.badge.label}
             </span>
           )}
 
-          {/* ── Quick Add overlay — slides up on hover ── */}
+          {/* Quick Add overlay */}
           <div className="
             absolute inset-x-3 bottom-3 z-10
             translate-y-2 opacity-0
@@ -154,7 +97,7 @@ function ProductCard({ product }: { product: Product }) {
             transition-all duration-300 ease-out
           ">
             <button
-              aria-label={`Quick add ${name} to cart`}
+              aria-label={`Quick view ${product.name}`}
               onClick={(e) => e.preventDefault()}
               className="
                 w-full flex items-center justify-center gap-2
@@ -166,43 +109,35 @@ function ProductCard({ product }: { product: Product }) {
               "
             >
               <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-              Quick Add
+              View Product
             </button>
           </div>
         </div>
 
         {/* ── Card copy ── */}
         <div className="space-y-1.5">
-          <StarRating rating={rating} count={reviewCount} />
+          {product.rating && product.reviewCount ? (
+            <StarRating rating={product.rating} count={product.reviewCount} />
+          ) : null}
 
-          {/* Product name — font-sans to feel contemporary vs. the editorial serif headings */}
+          {/* Brand tag */}
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-warm-taupe">
+            {product.brand} · {product.subType}
+          </p>
+
           <h3 className="
             font-sans text-[15px] font-semibold leading-snug
             text-foreground group-hover:text-primary
             transition-colors duration-150
           ">
-            {name}
+            {product.name}
           </h3>
-
-          <p className="text-[12px] text-muted-foreground font-medium leading-snug">
-            {descriptor}
-          </p>
 
           {/* Price row */}
           <div className="flex items-baseline gap-2 pt-0.5">
             <span className="text-[15px] font-bold text-foreground">
-              {formatNaira(price)}
+              {hasMultipleVariants ? 'From ' : ''}{formatNaira(minPrice)}
             </span>
-            {comparePrice && (
-              <span className="text-[12px] text-muted-foreground/70 line-through font-medium">
-                {formatNaira(comparePrice)}
-              </span>
-            )}
-            {comparePrice && (
-              <span className="text-[11px] font-bold text-primary ml-auto">
-                Save {formatNaira(comparePrice - price)}
-              </span>
-            )}
           </div>
         </div>
       </Link>
@@ -214,6 +149,7 @@ function ProductCard({ product }: { product: Product }) {
 
 export default function BestSellers() {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const featured = getFeaturedProducts(4)
 
   const scroll = (dir: 'left' | 'right') => {
     const el = scrollRef.current
@@ -233,7 +169,6 @@ export default function BestSellers() {
         {/* ── Section Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10 lg:mb-14">
           <div>
-            {/* Eyebrow — same 10px tracked uppercase as CategoryGrid */}
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground mb-3">
               Customer Favourites
             </p>
@@ -260,7 +195,7 @@ export default function BestSellers() {
 
           {/* Desktop controls */}
           <div className="hidden sm:flex items-center gap-3">
-            <a
+            <Link
               href="/shop"
               className="
                 inline-flex items-center gap-2 shrink-0
@@ -271,8 +206,7 @@ export default function BestSellers() {
               "
             >
               View all products <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-            {/* Scroll arrow controls — visible only on md (before the 4-col kicks in) */}
+            </Link>
             <button
               onClick={() => scroll('left')}
               aria-label="Scroll left"
@@ -302,12 +236,7 @@ export default function BestSellers() {
           </div>
         </div>
 
-        {/*
-          ── Product Grid / Carousel ──────────────────────────────────────────
-          Mobile  → horizontal scroll carousel (72vw cards, scrollbar hidden)
-          sm      → 2-col grid
-          lg      → 4-col grid
-        */}
+        {/* Product Grid / Carousel */}
         <div
           ref={scrollRef}
           className="
@@ -318,14 +247,14 @@ export default function BestSellers() {
             pb-2 sm:pb-0
           "
         >
-          {PRODUCTS.map((product) => (
+          {featured.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
         {/* Mobile: View All + arrows row */}
         <div className="mt-8 sm:hidden flex items-center gap-3">
-          <a
+          <Link
             href="/shop"
             className="
               flex-1 flex items-center justify-center gap-2
@@ -337,7 +266,7 @@ export default function BestSellers() {
             "
           >
             View all products <ArrowRight className="w-4 h-4" />
-          </a>
+          </Link>
           <button
             onClick={() => scroll('left')}
             aria-label="Scroll left"
