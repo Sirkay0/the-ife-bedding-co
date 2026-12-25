@@ -1,4 +1,4 @@
-// ─── Core Product Types for The Ife Bedding Co. ──────────────────────────────
+// ─── Core Product Types for SisiOniMattress. ──────────────────────────────
 
 export interface ProductVariant {
   id: string         // e.g. "sv-6x7x12"
