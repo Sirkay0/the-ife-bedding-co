@@ -407,7 +407,7 @@ export default function CheckoutPage() {
             {/* ── RIGHT COLUMN: Order Summary (5 cols) ── */}
             <aside className="lg:col-span-5 bg-cloud-dancer border border-border rounded-3xl p-6 sm:p-7 space-y-6 lg:sticky lg:top-24 shadow-sm">
               <div className="flex items-center justify-between pb-4 border-b border-border">
-                <h2 className="font-heading text-xl font-semibold text-foreground">
+                <h2 className="font-heading text-xl font-semibold text-foreground"> 
                   Order Summary
                 </h2>
                 <span className="text-xs font-semibold text-muted-foreground">

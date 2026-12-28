@@ -9,37 +9,35 @@ import CartDrawer from "@/components/CartDrawer";
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
-  variable: "--font-heading",
-  display: "swap",
+  variable: "--font-playfair",
 });
 
 const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
+ subsets: ["latin"],
+  variable: "--font-dm-sans",
 });
 
 export const metadata: Metadata = {
-  title: "Sisi Oni Mattress. | Luxury Bedding, Mattresses & Home Comfort",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: {
+    default: "Sisi Oni Mattress | Luxury Bedding, Mattresses & Pillows",
+    template: "%s | Sisi Oni Mattress",
+  },
   description:
-    "Experience organic tranquility and luxurious comfort with handcrafted bedding, mattresses, and pillows by The Ife Bedding Co.",
+    "Orthopedic and semi-orthopedic mattresses, pillows and bedding from Green Earth, Prestige and Vono. Delivery across Nigeria.",
+  openGraph: {
+    siteName: "Sisi Oni Mattress",
+    type: "website",
+    locale: "en_NG",
+  },
 };
 
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={cn(
-        "h-full antialiased",
-        dmSans.variable,
-        playfairDisplay.variable
-      )}
-    >
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
+    <html lang="en" className={cn("h-full antialiased", dmSans.variable, playfairDisplay.variable)}>
+      <body className="min-h-full flex flex-col">
         <CartProvider>
           {children}
           <CartDrawer />

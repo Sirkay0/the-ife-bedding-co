@@ -1,8 +1,7 @@
 import type { Product } from '@/types/product'
-import { startingPrice, getVariantPrimaryImage, getVariantGalleryImages } from '@/types/product'
 import { GREEN_EARTH_PRODUCTS } from './greenEarth'
 
-export { startingPrice, getVariantPrimaryImage, getVariantGalleryImages }
+export { startingPrice, getVariantPrimaryImage, getVariantGalleryImages } from '@/lib/products'
 
 // ─── Prestige & Vono placeholder products ─────────────────────────────────────
 // (Full variant pricing will be added when price lists are provided)
