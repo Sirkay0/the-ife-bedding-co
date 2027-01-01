@@ -1,6 +1,9 @@
-import { redirect } from 'next/navigation'
+import { CategoryPage, categoryMetadata, type SearchParamsProp } from '@/components/shop/catalog-pages'
 
-export default function PillowsPage() {
-  redirect('/shop?category=pillows')
+export function generateMetadata(props: SearchParamsProp) {
+  return categoryMetadata('pillows', props)
 }
 
+export default function Page({ searchParams }: SearchParamsProp) {
+  return <CategoryPage category="pillows" searchParams={searchParams} />
+}

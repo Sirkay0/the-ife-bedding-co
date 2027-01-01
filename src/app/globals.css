@@ -5,21 +5,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Fonts. next/font puts --font-dm-sans and --font-playfair on <html> (see layout.tsx). */
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-playfairDisplay), ui-serif, Georgia, serif;
-  --font-serif: var(--font-playfairDisplay), ui-serif, Georgia, serif;
-  /* ...colors unchanged... */
+  --font-heading: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
 
-
-  /* Soft Earth Brand Palette */
+  /* Soft Earth brand palette */
   --color-cloud-dancer: #F7F5F0;
   --color-baked-clay: #C86B53;
+  --color-baked-clay-dark: #B05A43;
   --color-muted-sage: #98A892;
   --color-dusty-rose: #D4A5A5;
   --color-deep-espresso: #2B1D18;
   --color-warm-taupe: #8C7A70;
 
-  /* Mapped UI Tokens */
+  /* Mapped UI tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -45,12 +45,42 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
+
+  /* Animations: use as `animate-fade-in` and `animate-wa-ping` */
+  --animate-fade-in: fade-in 0.5s ease;
+  --animate-wa-ping: wa-ping 2.8s ease-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes wa-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
 }
 
 :root {
-  /* 60% Neutral Dominance: Cloud Dancer (#F7F5F0) */
+  /* 60% neutral: Cloud Dancer */
   --background: #F7F5F0;
-  /* 30% Structural Contrast: Deep Espresso (#2B1D18) */
+  /* 30% structure: Deep Espresso */
   --foreground: #2B1D18;
 
   --card: #F7F5F0;
@@ -58,25 +88,25 @@
   --popover: #F7F5F0;
   --popover-foreground: #2B1D18;
 
-  /* 10% Intentional Accent: Baked Clay (#C86B53) */
+  /* 10% accent: Baked Clay */
   --primary: #C86B53;
   --primary-foreground: #F7F5F0;
 
-  /* Muted Sage (#98A892) for trust badges & secondary buttons */
+  /* Muted Sage: trust badges and secondary buttons */
   --secondary: #98A892;
   --secondary-foreground: #2B1D18;
 
-  /* Warm Taupe (#8C7A70) tint for muted elements & placeholders */
+  /* Warm Taupe tint: muted surfaces and placeholders */
   --muted: #EFECE6;
   --muted-foreground: #8C7A70;
 
-  /* Dusty Rose (#D4A5A5) for sale tags & subtle hover highlights */
+  /* Dusty Rose: sale tags and subtle highlights */
   --accent: #D4A5A5;
   --accent-foreground: #2B1D18;
 
   --destructive: #C86B53;
 
-  /* Functional borders & inputs: Warm Taupe tint */
+  /* Borders and inputs: Warm Taupe tint */
   --border: rgba(140, 122, 112, 0.22);
   --input: rgba(140, 122, 112, 0.30);
   --ring: #C86B53;
@@ -84,24 +114,39 @@
 }
 
 @layer base {
-  * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground font-sans; }
-  h1, h2, h3, h4, h5, h6 { @apply font-heading; }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
 }
 
+/* Hide scrollbars on horizontal carousels. Works with variants, e.g. `md:scrollbar-hide`. */
 @utility scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
-@keyframes wa-ping {
-  0%   { transform: scale(1);   opacity: 0.55; }
-  70%  { transform: scale(1.6); opacity: 0;    }
-  100% { transform: scale(1.6); opacity: 0;    }
+/* Respect the "reduce motion" setting of the visitor's device. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
