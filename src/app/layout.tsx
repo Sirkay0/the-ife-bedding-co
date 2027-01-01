@@ -1,52 +1,62 @@
-import type { Metadata } from "next";
-import { Playfair_Display, DM_Sans } from "next/font/google";
-import "./globals.css";
-import { cn } from "@/lib/utils";
-import Footer from "@/components/Footer";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-import { CartProvider } from "@/context/CartContext";
-import CartDrawer from "@/components/CartDrawer";
+import type { Metadata, Viewport } from 'next'
+import { DM_Sans, Playfair_Display } from 'next/font/google'
+import './globals.css'
+import { CartDrawer } from '@/components/cart/CartDrawer'
+import { CartHydrator } from '@/components/cart/CartHydrator'
+import { FloatingWhatsApp } from '@/components/layout/FloatingWhatsApp'
+import { Footer } from '@/components/layout/Footer'
+import { Navbar } from '@/components/layout/Navbar'
+import { SITE } from '@/config/site'
+import { cn } from '@/lib/utils'
 
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  display: "swap",
-});
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  display: 'swap',
+})
 
 const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
-  title: "Sisi Oni Mattress. | Luxury Bedding, Mattresses & Home Comfort",
-  description:
-    "Experience organic tranquility and luxurious comfort with handcrafted bedding, mattresses, and pillows by The Ife Bedding Co.",
-};
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name} | Luxury Bedding, Mattresses & Pillows`,
+    template: `%s | ${SITE.name}`,
+  },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: {
+    siteName: SITE.name,
+    type: 'website',
+    locale: SITE.locale,
+  },
+}
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: '#F7F5F0',
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={cn(
-        "h-full antialiased",
-        dmSans.variable,
-        playfairDisplay.variable
-      )}
-    >
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        <CartProvider>
-          {children}
-          <CartDrawer />
-          <Footer />
-          <FloatingWhatsApp />
-        </CartProvider>
+    <html lang="en" className={cn('h-full antialiased', dmSans.variable, playfair.variable)}>
+      <body className="flex min-h-full flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-deep-espresso focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-cloud-dancer"
+        >
+          Skip to content
+        </a>
+        <Navbar />
+        {children}
+        <Footer />
+        <FloatingWhatsApp />
+        <CartDrawer />
+        <CartHydrator />
       </body>
     </html>
-  );
+  )
 }

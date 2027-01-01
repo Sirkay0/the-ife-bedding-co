@@ -1,8 +1,7 @@
 import type { Product } from '@/types/product'
-import { startingPrice, getVariantPrimaryImage, getVariantGalleryImages } from '@/types/product'
 import { GREEN_EARTH_PRODUCTS } from './greenEarth'
 
-export { startingPrice, getVariantPrimaryImage, getVariantGalleryImages }
+
 
 // ─── Prestige & Vono placeholder products ─────────────────────────────────────
 // (Full variant pricing will be added when price lists are provided)
@@ -22,10 +21,7 @@ const PRESTIGE_PRODUCTS: Product[] = [
     badge: { label: 'New', variant: 'new' },
     firmnessScore: 6,
     firmnessLabel: 'Medium Plush (Spring with Topper)',
-    rating: 4.8,
-    reviewCount: 198,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'apex-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 215_000 },
       { id: 'apex-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 198_000 },
@@ -47,10 +43,7 @@ const PRESTIGE_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 5,
     firmnessLabel: 'Medium Spring Support',
-    rating: 4.6,
-    reviewCount: 143,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'phenix-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 178_000 },
       { id: 'phenix-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 162_000 },
@@ -70,10 +63,7 @@ const PRESTIGE_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 7,
     firmnessLabel: 'Semi-Orthopedic (Targeted Back Support)',
-    rating: 4.7,
-    reviewCount: 167,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'sp-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 192_000 },
       { id: 'sp-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 178_000 },
@@ -93,10 +83,7 @@ const PRESTIGE_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 8,
     firmnessLabel: 'Soft Feel Full Orthopedic',
-    rating: 4.8,
-    reviewCount: 221,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'dp1-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 235_000 },
       { id: 'dp1-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 218_000 },
@@ -116,10 +103,7 @@ const PRESTIGE_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 8,
     firmnessLabel: 'Orthopedic / Semi Hybrid',
-    rating: 4.7,
-    reviewCount: 189,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'dp2-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 208_000 },
       { id: 'dp2-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 192_000 },
@@ -141,10 +125,7 @@ const PRESTIGE_PRODUCTS: Product[] = [
     badge: { label: 'Best Seller', variant: 'top' },
     firmnessScore: 4,
     firmnessLabel: 'Medium Loft',
-    rating: 4.8,
-    reviewCount: 304,
     warrantyInfo: '1-Year warranty on fill and cover.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'voyage-std', sizeLabel: 'Standard', dimensions: '20" × 30"', thickness: 'Standard', price: 24_500 },
       { id: 'voyage-king', sizeLabel: 'King', dimensions: '20" × 36"', thickness: 'Standard', price: 28_000 },
@@ -173,8 +154,6 @@ const VONO_PRODUCTS: Product[] = [
     badge: { label: 'Top Rated', variant: 'top' },
     firmnessScore: 9,
     firmnessLabel: 'Full Orthopedic (Firm & Spinal Aligned)',
-    rating: 4.9,
-    reviewCount: 384,
     keyHighlights: [
       { title: 'Postural Spine Zero-Sag Core', description: 'Medical-grade high density rebonded foam maintains lumbar arch curvature all night.', icon: 'shield' },
       { title: 'Thermo-Regulated Damask', description: 'Open-pore surface fabric disperses accumulated body heat — ideal for Lagos and Abuja warm seasons.', icon: 'flake' },
@@ -192,7 +171,6 @@ const VONO_PRODUCTS: Product[] = [
       'Recommended For': 'Chronic back stiffness, lumbar disc issues, firm sleep lovers',
     },
     warrantyInfo: '10-Year Manufacturer Replacement Warranty covering internal foam breakdown, excessive depression (>1.5 inches), or manufacturing defects.',
-    deliveryInfo: 'Free dispatch within Lagos and Abuja on selected dates. Nationwide secure freight delivery takes 2 to 4 working days.',
     variants: [
       { id: 'maj-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 310_000 },
       { id: 'maj-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 285_000 },
@@ -215,10 +193,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 7,
     firmnessLabel: 'Semi-Orthopedic (Rebounded Support)',
-    rating: 4.7,
-    reviewCount: 256,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'rasta-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 258_000 },
       { id: 'rasta-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 238_000 },
@@ -238,10 +213,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 9,
     firmnessLabel: 'Full Orthopedic (High Density Core)',
-    rating: 4.8,
-    reviewCount: 178,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'orthorest-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 280_000 },
       { id: 'orthorest-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 260_000 },
@@ -261,10 +233,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 10,
     firmnessLabel: 'Full Orthopedic Extra-Firm',
-    rating: 4.7,
-    reviewCount: 142,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'orthofirm-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 268_000 },
       { id: 'orthofirm-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 248_000 },
@@ -284,10 +253,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 7,
     firmnessLabel: 'Semi-Orthopedic (Plush Quilting)',
-    rating: 4.6,
-    reviewCount: 198,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'victoria-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 240_000 },
       { id: 'victoria-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 220_000 },
@@ -307,10 +273,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 6,
     firmnessLabel: 'Semi-Orthopedic Classic',
-    rating: 4.6,
-    reviewCount: 312,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'sw-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 210_000 },
       { id: 'sw-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 192_000 },
@@ -330,10 +293,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 6,
     firmnessLabel: 'Semi-Orthopedic Balance',
-    rating: 4.6,
-    reviewCount: 167,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'venus-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 220_000 },
       { id: 'venus-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 202_000 },
@@ -353,10 +313,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 6,
     firmnessLabel: 'Medium-Firm Resilient',
-    rating: 4.5,
-    reviewCount: 289,
     warrantyInfo: '10-Year Manufacturer Warranty.',
-    deliveryInfo: 'Free dispatch Lagos & Abuja. Nationwide 2–4 days.',
     variants: [
       { id: 'comet-6x6x12', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '12 inches', price: 195_000 },
       { id: 'comet-6x6x10', sizeLabel: '6×6 ft', dimensions: '6ft × 6ft (72" × 72")', thickness: '10 inches', price: 178_000 },
@@ -375,10 +332,7 @@ const VONO_PRODUCTS: Product[] = [
     tagline: 'Soft support. Lasting value.',
     images: ['/product-silk-pillow.jpg', '/category-pillows.jpg'],
     featured: false,
-    rating: 4.6,
-    reviewCount: 198,
     warrantyInfo: '1-Year warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'vn-fibre-std', sizeLabel: 'Standard', dimensions: '20" × 30"', thickness: 'Standard', price: 16_000 },
     ],
@@ -397,10 +351,7 @@ const VONO_PRODUCTS: Product[] = [
     badge: { label: 'New', variant: 'new' },
     firmnessScore: 4,
     firmnessLabel: 'Medium-High Loft',
-    rating: 4.9,
-    reviewCount: 261,
     warrantyInfo: '1-Year warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'vn-exec-std', sizeLabel: 'Standard', dimensions: '20" × 30"', thickness: 'Standard', price: 28_000 },
       { id: 'vn-exec-king', sizeLabel: 'King', dimensions: '20" × 36"', thickness: 'Standard', price: 32_000 },
@@ -419,10 +370,7 @@ const VONO_PRODUCTS: Product[] = [
     featured: false,
     firmnessScore: 6,
     firmnessLabel: 'Medium Memory Foam',
-    rating: 4.8,
-    reviewCount: 178,
     warrantyInfo: '2-Year warranty on foam integrity.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'vn-mem-std', sizeLabel: 'Standard', dimensions: '20" × 30"', thickness: 'Standard', price: 35_000 },
     ],
@@ -438,10 +386,7 @@ const VONO_PRODUCTS: Product[] = [
     tagline: 'Premium fibre. Superior comfort.',
     images: ['/category-pillows.jpg', '/product-silk-pillow.jpg'],
     featured: false,
-    rating: 4.7,
-    reviewCount: 143,
     warrantyInfo: '1-Year warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'vn-merc-std', sizeLabel: 'Standard', dimensions: '20" × 30"', thickness: 'Standard', price: 22_000 },
     ],
@@ -460,10 +405,7 @@ const BEDDING_PRODUCTS: Product[] = [
     tagline: 'Soft against skin. Easy to care for.',
     images: ['/product-linen-sheets.jpg', '/category-bedding.jpg'],
     featured: false,
-    rating: 4.7,
-    reviewCount: 198,
     warrantyInfo: '6-Month quality warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'sheets-king', sizeLabel: 'King (6×6 ft)', dimensions: '6ft × 6ft bed', thickness: '4-piece set', price: 45_000 },
       { id: 'sheets-queen', sizeLabel: 'Queen (4.5×6 ft)', dimensions: '4.5ft × 6ft bed', thickness: '4-piece set', price: 38_000 },
@@ -481,10 +423,7 @@ const BEDDING_PRODUCTS: Product[] = [
     tagline: 'Reversible luxury. Year-round comfort.',
     images: ['/product-duvet-set.jpg', '/category-bedding.jpg'],
     featured: false,
-    rating: 4.6,
-    reviewCount: 145,
     warrantyInfo: '6-Month quality warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'duvet-king', sizeLabel: 'King (6×6 ft)', dimensions: '6ft × 6ft bed', thickness: '3-piece set', price: 52_000 },
       { id: 'duvet-queen', sizeLabel: 'Queen (4.5×6 ft)', dimensions: '4.5ft × 6ft bed', thickness: '3-piece set', price: 45_000 },
@@ -501,10 +440,7 @@ const BEDDING_PRODUCTS: Product[] = [
     tagline: 'Elegance meets easy care.',
     images: ['/product-duvet-set.jpg', '/category-bedding.jpg'],
     featured: false,
-    rating: 4.6,
-    reviewCount: 112,
     warrantyInfo: '6-Month quality warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'bedcover-king', sizeLabel: 'King (6×6 ft)', dimensions: '6ft × 6ft bed', thickness: '1-piece', price: 38_000 },
       { id: 'bedcover-queen', sizeLabel: 'Queen (4.5×6 ft)', dimensions: '4.5ft × 6ft bed', thickness: '1-piece', price: 32_000 },
@@ -521,10 +457,7 @@ const BEDDING_PRODUCTS: Product[] = [
     tagline: 'Silent protection. Waterproof confidence.',
     images: ['/product-linen-sheets.jpg', '/category-bedding.jpg'],
     featured: false,
-    rating: 4.8,
-    reviewCount: 267,
     warrantyInfo: '1-Year waterproofing warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'mack-king', sizeLabel: 'King (6×6 ft)', dimensions: '6ft × 6ft bed', thickness: 'Fitted', price: 22_500 },
       { id: 'mack-queen', sizeLabel: 'Queen (4.5×6 ft)', dimensions: '4.5ft × 6ft bed', thickness: 'Fitted', price: 18_000 },
@@ -542,10 +475,7 @@ const BEDDING_PRODUCTS: Product[] = [
     tagline: 'Upgrade your sleep instantly.',
     images: ['/product-linen-sheets.jpg', '/category-bedding.jpg'],
     featured: false,
-    rating: 4.7,
-    reviewCount: 189,
     warrantyInfo: '2-Year foam integrity warranty.',
-    deliveryInfo: 'Ships same day Lagos. Nationwide 2–3 days.',
     variants: [
       { id: 'topper-king-6cm', sizeLabel: 'King — 6cm', dimensions: '6ft × 6ft bed', thickness: '6cm depth', price: 58_000 },
       { id: 'topper-king-4cm', sizeLabel: 'King — 4cm', dimensions: '6ft × 6ft bed', thickness: '4cm depth', price: 48_000 },
@@ -564,25 +494,3 @@ export const ALL_PRODUCTS: Product[] = [
   ...BEDDING_PRODUCTS,
 ]
 
-/** Fast slug lookup */
-export function getProductBySlug(slug: string): Product | undefined {
-  return ALL_PRODUCTS.find((p) => p.slug === slug)
-}
-
-/** Featured products for Best Sellers section */
-export function getFeaturedProducts(limit = 4): Product[] {
-  return ALL_PRODUCTS.filter((p) => p.featured).slice(0, limit)
-}
-
-/** Products by category */
-export function getProductsByCategory(category: Product['category']): Product[] {
-  return ALL_PRODUCTS.filter((p) => p.category === category)
-}
-
-/** Canonical product route */
-export function productHref(product: Product): string {
-  const brandSlug = product.brand.toLowerCase().replace(/ /g, '-')
-  if (product.category === 'mattresses') return `/mattresses/${brandSlug}/${product.slug}`
-  if (product.category === 'pillows') return `/pillows/${brandSlug}/${product.slug}`
-  return `/bedding/${product.slug}`
-}
